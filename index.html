@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StoryNest: Drupal 11 UI-only Practice Guide</title>
+<style>
+:root{--bg:#faf8f4;--panel:#ffffff;--ink:#1e1d1a;--muted:#6b675e;--line:#e4dfd4;--accent:#2f6f5e;--accent2:#b5562b;--code:#f1eee7;--warn:#fff4e5;--warnink:#7a4a12}
+html[data-theme=dark]{--bg:#16181a;--panel:#1f2226;--ink:#e9e6df;--muted:#9da3a9;--line:#33383e;--accent:#6fbfa8;--accent2:#e39a72;--code:#262a2f;--warn:#2d2619;--warnink:#f0c68a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header.top{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+header.top h1{font-size:1.1rem;margin:0 auto 0 0}
+header.top input[type=search]{flex:1 1 220px;max-width:340px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit;font-size:.9rem}
+.btn:hover{border-color:var(--accent)}
+.progress{width:140px;height:8px;background:var(--code);border-radius:6px;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+#overall{font-size:.85rem;color:var(--muted);min-width:70px}
+.layout{display:grid;grid-template-columns:270px 1fr;gap:0;max-width:1400px;margin:0 auto}
+nav.side{position:sticky;top:58px;align-self:start;height:calc(100vh - 58px);overflow:auto;border-right:1px solid var(--line);padding:14px 10px 40px}
+nav.side h2{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:14px 8px 6px}
+nav.side a{display:flex;justify-content:space-between;gap:8px;color:var(--ink);text-decoration:none;padding:6px 8px;border-radius:6px;font-size:.92rem}
+nav.side a:hover,nav.side a.active{background:var(--code)}
+nav.side .cnt{color:var(--muted);font-size:.8rem;white-space:nowrap}
+main{padding:24px 28px 80px;min-width:0}
+section.chapter{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin:0 0 26px}
+section.chapter h2{margin:0 0 6px;font-size:1.45rem;color:var(--accent)}
+.meta{color:var(--muted);font-size:.93rem;margin:4px 0}
+.meta b{color:var(--ink)}
+h3{font-size:1.05rem;margin:22px 0 8px}
+ul.tasks{list-style:none;padding:0;margin:0}
+li.task{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+li.task:first-child{border-top:0}
+li.task input{margin-top:5px;width:18px;height:18px;accent-color:var(--accent)}
+li.task.done .ttl{text-decoration:line-through;color:var(--muted)}
+.ttl strong{color:var(--accent2);margin-right:4px}
+.spec{font-size:.94rem;margin-top:4px;white-space:pre-line}
+.ans{display:inline-block;margin-top:6px;font-size:.85rem;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.ans:hover{border-color:var(--accent)}
+.cmdbox{background:var(--code);border-radius:10px;padding:10px 12px;margin:8px 0;position:relative}
+.cmdbox .lbl{font-size:.8rem;color:var(--muted);margin-bottom:4px}
+.cmdbox pre{margin:0;overflow:auto;font:.87rem/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.copy{position:absolute;top:8px;right:8px;font-size:.78rem;padding:3px 8px}
+.done-when,.stretch{border-radius:10px;padding:12px 14px;margin:12px 0}
+.done-when{background:var(--code)}
+.stretch{background:var(--warn);color:var(--warnink)}
+.stretch b{font-weight:700}
+details.guide{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0;background:var(--bg)}
+details.guide summary{cursor:pointer;font-weight:600}
+details.guide dl{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:12px 0 6px;font-size:.94rem}
+details.guide dt{color:var(--muted);font-weight:600}
+details.guide dd{margin:0}
+.back{font-size:.85rem;color:var(--accent);text-decoration:none}
+table{width:100%;border-collapse:collapse;font-size:.9rem;margin:10px 0;display:block;overflow:auto}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--code)}
+td.c,th.c{text-align:center;white-space:nowrap}
+code{font:.88em ui-monospace,Menlo,Consolas,monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+.note{background:var(--warn);color:var(--warnink);border-radius:10px;padding:10px 14px;font-size:.93rem}
+.hidden{display:none!important}
+.legend span{display:inline-block;margin-right:12px;font-size:.9rem;color:var(--muted)}
+#navBtn{display:none}
+@media (max-width:900px){
+ .layout{grid-template-columns:1fr}
+ nav.side{position:fixed;left:0;top:58px;bottom:0;width:280px;max-width:86vw;background:var(--panel);z-index:15;transform:translateX(-105%);transition:transform .2s;height:auto;box-shadow:2px 0 12px rgba(0,0,0,.15)}
+ body.nav-open nav.side{transform:none}
+ #navBtn{display:inline-block}
+ main{padding:16px 14px 60px}
+ details.guide dl{grid-template-columns:1fr}
+ .progress{width:70px}
+}
+@media print{
+ header.top,nav.side,.copy,#navBtn,.ans,.back,.btn,input[type=checkbox]{display:none!important}
+ .layout{display:block}
+ main{padding:0}
+ section.chapter{border:0;padding:0;page-break-before:always}
+ body{background:#fff;color:#000}
+ :root,html[data-theme=dark]{--bg:#fff;--panel:#fff;--ink:#000;--muted:#333;--line:#999;--code:#eee;--accent:#000;--accent2:#000;--warn:#fff;--warnink:#000}
+ details.guide{border:1px solid #999;page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button class="btn" id="navBtn" aria-label="Chapters">Chapters</button>
+  <h1>StoryNest: Drupal 11, UI-only practice</h1>
+  <input type="search" id="q" placeholder="Search tasks and guides" aria-label="Search">
+  <div class="progress" title="Overall progress"><i id="bar"></i></div>
+  <span id="overall"></span>
+  <button class="btn" id="themeBtn" aria-label="Toggle light and dark mode">Dark mode</button>
+</header>
+
+<div class="layout">
+<nav class="side" id="sidebar" aria-label="Chapters">
+  <h2>Start</h2>
+  <a href="#start">How to use this guide</a>
+  <a href="#project">Project brief</a>
+  <h2>Chapters</h2>
+  <div id="nav"></div>
+  <h2>Reference</h2>
+  <a href="#ref-model">Content model</a>
+  <a href="#ref-matrix">Permission matrix</a>
+  <a href="#ref-sample">Sample content</a>
+  <a href="#ref-users">Test users</a>
+  <a href="#ref-e2e">End-to-end tests</a>
+  <a href="#ref-verify">Unverified items</a>
+  <h2>Guide book</h2>
+  <a href="#guides">Answers for every task</a>
+</nav>
+
+<main>
+
+<section id="start" class="chapter">
+  <h2>How to use this guide</h2>
+  <p>This is a practice project. You build a community story platform called <b>StoryNest</b> on Drupal 11 using only the admin UI. Work through the chapters in order: each one depends on the ones before it.</p>
+  <ul>
+    <li>Each chapter lists a goal, prerequisites, commands, numbered tasks, and a “done when” check. <b>Tasks say what to build, not how.</b></li>
+    <li>Try a task first. When you are stuck or want to compare, open the task’s <b>Answer</b> link. It jumps to the guide book at the bottom, which has the admin path, the clicks, key settings, common mistakes and how to check the result. Each answer links back to its task.</li>
+    <li>Ticks and search are saved in your browser (localStorage). Clearing site data resets them.</li>
+    <li>Each chapter ends with one stretch challenge for when the basics feel easy.</li>
+  </ul>
+  <div class="note"><b>Rules you must keep:</b> no custom modules, themes, Twig, PHP, CSS or JS inside the Drupal site. Composer and Drush are for installing, enabling and maintenance only. The only file edits allowed are small <code>settings.php</code> changes where Drupal needs them (private files path, trusted host patterns, config sync directory). Each of these is called out in the chapter where it happens.</div>
+  <p class="legend"><span>Command blocks have a Copy button.</span><span>Answers are collapsed on purpose.</span><span>Flagged items are listed at the end under Unverified items.</span></p>
+</section>
+
+<section id="project" class="chapter">
+  <h2>Project brief: StoryNest</h2>
+  <p>A community story platform. Visitors browse, search, filter and read published stories. People register with email verification and set up a profile. Authors create, edit and delete their own stories, save drafts and submit them for review. Editors approve, reject with a note, and feature stories. Readers comment on and bookmark stories.</p>
+  <h3>Roles</h3>
+  <table>
+    <tr><th>Role</th><th>Machine name</th><th>Who it is for</th></tr>
+    <tr><td>Anonymous</td><td>anonymous</td><td>Visitors who are not logged in. Can read published stories only.</td></tr>
+    <tr><td>Authenticated (reader)</td><td>authenticated</td><td>Any verified account. Comments, bookmarks, profile. Cannot create stories.</td></tr>
+    <tr><td>Author</td><td>author</td><td>Writes and submits stories. Manages only their own stories.</td></tr>
+    <tr><td>Editor</td><td>editor</td><td>Reviews the queue, approves, rejects with a note, features, moderates comments, manages announcements.</td></tr>
+    <tr><td>Site Manager</td><td>site_manager</td><td>Runs site configuration, menus, blocks, views, users and roles. Does not need to edit stories day to day.</td></tr>
+    <tr><td>Administrator</td><td>administrator (user 1)</td><td>Everything, including Full HTML and updates.</td></tr>
+  </table>
+  <h3>How a reader becomes an Author</h3>
+  <ol>
+    <li>The reader completes their profile: display name and a short bio.</li>
+    <li>They send an “Author request” through the site contact form (configured in chapter 14), with a link to one sample story or piece of writing.</li>
+    <li>A Site Manager reviews the request and adds the Author role on the user’s edit page (chapter 9).</li>
+    <li>The Site Manager replies by email. The Author role is never self-assigned.</li>
+  </ol>
+</section>
+
+<!-- ============ CHAPTERS are rendered from data below ============ -->
+<div id="chapters"></div>
+
+<section id="ref-model" class="chapter">
+  <h2>Reference: Content model</h2>
+  <table>
+    <tr><th>Entity</th><th>Bundle (machine)</th><th>Fields</th><th>Workflow</th><th>Revisions</th><th>Comments</th></tr>
+    <tr><td>Story</td><td>story</td><td>Title; Story text (body, with summary); Cover (media ref, Image, required); Genres (taxonomy, 1–2, required); Tags (taxonomy, unlimited); Age rating (taxonomy, 1, required); Reading level (taxonomy, 1, required); Featured (boolean)</td><td>Story editorial</td><td>On</td><td>Open, threaded, approval required</td></tr>
+    <tr><td>Basic page</td><td>page</td><td>Title; Body</td><td>None</td><td>On</td><td>Off</td></tr>
+    <tr><td>Announcement</td><td>announcement</td><td>Title; Body (required); Audience (list: Everyone, Readers, Authors, Editors; required); Expires (date only, optional)</td><td>None (editors publish directly)</td><td>Off</td><td>Off</td></tr>
+  </table>
+  <table>
+    <tr><th>Vocabulary</th><th>Machine name</th><th>Type</th><th>Terms</th></tr>
+    <tr><td>Genres</td><td>genres</td><td>Flat, no free tagging</td><td>Fantasy; Science fiction; Mystery; Romance; Folklore and myth; Travel; Family and home; Memoir</td></tr>
+    <tr><td>Tags</td><td>tags</td><td>Free tagging</td><td>Created by authors</td></tr>
+    <tr><td>Age rating</td><td>age_rating</td><td>Flat, ordered by weight</td><td>All ages (0); 8+ (1); 13+ (2); 16+ (3); 18+ (4)</td></tr>
+    <tr><td>Reading level</td><td>reading_level</td><td>Flat, ordered by weight</td><td>Beginner (0); Intermediate (1); Advanced (2)</td></tr>
+  </table>
+  <table>
+    <tr><th>Media type</th><th>Fields</th></tr>
+    <tr><td>Image (media_image)</td><td>Image file (jpg, png, webp; max 5 MB); Alt text (required)</td></tr>
+  </table>
+  <table>
+    <tr><th>Image style</th><th>Used for</th></tr>
+    <tr><td>story_hero (1200×630, scale and crop)</td><td>Story full page cover</td></tr>
+    <tr><td>story_card (640×360, scale and crop)</td><td>Listings and cards</td></tr>
+    <tr><td>story_thumb (160×160, square crop)</td><td>Author and admin previews</td></tr>
+  </table>
+</section>
+
+<section id="ref-matrix" class="chapter">
+  <h2>Reference: Permission matrix</h2>
+  <p class="meta"><b>own</b> = only content they created. ✓ = granted. ✗ = not granted. Editorial transitions are granted per transition in chapter 10; the rows marked “transition” list them.</p>
+  <table>
+    <tr><th>Capability</th><th class="c">Anon</th><th class="c">Reader</th><th class="c">Author</th><th class="c">Editor</th><th class="c">Site Mgr</th><th class="c">Admin</th></tr>
+    <tr><td>View published stories</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>View unpublished and pending stories</td><td class="c">✗</td><td class="c">✗</td><td class="c">own</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Create story</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Edit own story (draft only, pending is locked)</td><td class="c">✗</td><td class="c">✗</td><td class="c">own</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Edit any story</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Delete own draft story</td><td class="c">✗</td><td class="c">✗</td><td class="c">own</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Delete any story (editors archive instead)</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Transition: Submit for review</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Transition: Approve and publish</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Transition: Reject to draft (note required by convention)</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Transition: Archive and create new draft</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Feature or unfeature a story (field permission)</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Post comments</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Approve or delete comments</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Bookmark stories</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Edit own profile</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Create and edit basic pages</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Create and edit announcements</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Access moderation queue (/editorial/queue)</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>View My stories (/my-stories)</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Use Author HTML text format</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Use Restricted HTML (comments)</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Use Full HTML</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td></tr>
+    <tr><td>Edit any user, assign roles</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Administer site: config, views, blocks, menus, workflows</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td></tr>
+    <tr><td>Update Drupal and install or uninstall modules</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td></tr>
+  </table>
+  <p class="meta">Exact permission labels in the people permissions screen can differ slightly between releases. Match by meaning. See Unverified items.</p>
+</section>
+
+<section id="ref-sample" class="chapter">
+  <h2>Reference: Sample content to create</h2>
+  <table>
+    <tr><th>Title</th><th>Type</th><th>Genre</th><th>Age / level</th><th>State</th><th>Author</th><th>Notes</th></tr>
+    <tr><td>The Lantern Under the Tide</td><td>Story</td><td>Fantasy</td><td>8+ / Beginner</td><td>Published, Featured</td><td>author_test</td><td>Has cover, 2 tags, 2 comments</td></tr>
+    <tr><td>Monsoon Recipes from Grandma’s Kitchen</td><td>Story</td><td>Family and home</td><td>All ages / Beginner</td><td>Published</td><td>author_test</td><td>Has cover, 1 tag</td></tr>
+    <tr><td>The Clocktower Letters</td><td>Story</td><td>Mystery</td><td>13+ / Advanced</td><td>Published</td><td>author_test</td><td>Has cover</td></tr>
+    <tr><td>Notes on a Night Train</td><td>Story</td><td>Travel</td><td>16+ / Intermediate</td><td>Pending review</td><td>author_test</td><td>For the moderation queue</td></tr>
+    <tr><td>Second Draft of Everything</td><td>Story</td><td>Memoir</td><td>13+ / Intermediate</td><td>Draft</td><td>author_test</td><td>Only visible to author and editors</td></tr>
+    <tr><td>Stars Over the Ghat</td><td>Story</td><td>Romance</td><td>13+ / Intermediate</td><td>Rejected (draft, with note in revision log)</td><td>author_test</td><td>Revision note: “Please fix the ending and add a cover.”</td></tr>
+    <tr><td>About StoryNest</td><td>Basic page</td><td>n/a</td><td>n/a</td><td>Published</td><td>admin</td><td>Alias /about</td></tr>
+    <tr><td>Contact and Author Requests</td><td>Basic page</td><td>n/a</td><td>n/a</td><td>Published</td><td>admin</td><td>Alias /help</td></tr>
+    <tr><td>Maintenance: New Story Feature Launch</td><td>Announcement</td><td>n/a</td><td>n/a</td><td>Published, Audience: Readers</td><td>editor_test</td><td>Shows in the header banner</td></tr>
+    <tr><td>Welcome to StoryNest Authors</td><td>Announcement</td><td>n/a</td><td>n/a</td><td>Published, Audience: Authors</td><td>editor_test</td><td>Only for authors and above</td></tr>
+  </table>
+  <p class="meta">Cover images: five small, freely licensed photos. Upload them once in the Media library (chapter 6) and reuse them.</p>
+</section>
+
+<section id="ref-users" class="chapter">
+  <h2>Reference: Test users</h2>
+  <table>
+    <tr><th>Username</th><th>Role</th><th>Password</th><th>Purpose</th></tr>
+    <tr><td>admin</td><td>Administrator (user 1)</td><td>Your local password</td><td>Setup and checks only. Avoid for day-to-day testing.</td></tr>
+    <tr><td>manager_test</td><td>Site Manager</td><td>Test password (local only)</td><td>Config, users, menus, blocks, views</td></tr>
+    <tr><td>editor_test</td><td>Editor</td><td>Test password (local only)</td><td>Queue, approvals, featuring, comments</td></tr>
+    <tr><td>author_test</td><td>Author</td><td>Test password (local only)</td><td>Writing, drafts, submissions</td></tr>
+    <tr><td>reader_test</td><td>Authenticated</td><td>Test password (local only)</td><td>Comments, bookmarks, profile</td></tr>
+    <tr><td>(logged out)</td><td>Anonymous</td><td>n/a</td><td>Use a private window to test</td></tr>
+  </table>
+  <div class="note">Use simple test passwords on your local machine only. Never reuse them on a live site.</div>
+</section>
+
+<section id="ref-e2e" class="chapter">
+  <h2>Reference: End-to-end test scripts</h2>
+  <p class="meta">Run each script at the end of the project, in a private window for each role. “Expect” is what you should see.</p>
+  <h3>Anonymous</h3>
+  <ol>
+    <li>Open /home. Expect: featured stories show, no comment form, no “My stories” link.</li>
+    <li>Open /stories and filter by Fantasy and 8+. Expect: The Lantern Under the Tide only.</li>
+    <li>Open a published story. Expect: cover, genres, age rating and reading level shown; comment form replaced by “Log in to comment”.</li>
+    <li>Open an unpublished story URL. Expect: “Access denied” page (403).</li>
+    <li>Open /no-such-page. Expect: your custom 404 page with search.</li>
+    <li>Search for a word from a published story. Expect: that story in results.</li>
+  </ol>
+  <h3>Reader (reader_test)</h3>
+  <ol>
+    <li>Log in. Expect: the “Become an author” block is visible; “My stories” is not.</li>
+    <li>Bookmark a story, then open /my-bookmarks. Expect: the story listed; un-bookmark removes it.</li>
+    <li>Post a comment on a story. Expect: “awaiting approval” message; comment not visible to anonymous users yet.</li>
+    <li>Edit your profile. Expect: display name and bio appear on your member profile page.</li>
+    <li>Open /node/add/story. Expect: “Access denied”.</li>
+    <li>Send an Author request from /help (contact form). Expect: email arrives at the configured recipient.</li>
+  </ol>
+  <h3>Author (author_test)</h3>
+  <ol>
+    <li>Create a story with a cover, a genre, an age rating, and a reading level. Save as draft. Expect: visible in /my-stories as Draft.</li>
+    <li>Try to use Full HTML in the body. Expect: only Author HTML is listed.</li>
+    <li>Submit the draft for review. Expect: state becomes Pending review; the Edit tab is locked.</li>
+    <li>Open “Stars Over the Ghat”. Expect: the rejection note is visible in its revision history.</li>
+    <li>Open /editorial/queue. Expect: “Access denied”.</li>
+    <li>Try to set Featured on your story. Expect: the field is not shown.</li>
+  </ol>
+  <h3>Editor (editor_test)</h3>
+  <ol>
+    <li>Open /editorial/queue. Expect: “Notes on a Night Train” listed, oldest first.</li>
+    <li>Reject “Notes on a Night Train” with a note in the revision log message. Expect: state Draft; the note appears in the revisions tab.</li>
+    <li>Approve a different pending story. Expect: state Published and visible at /stories.</li>
+    <li>Feature a published story. Expect: it appears in the home featured block.</li>
+    <li>Approve a comment in /admin/content/comment/approval. Expect: it shows on the story for anonymous users.</li>
+    <li>Publish an announcement with Audience Readers. Expect: banner visible to reader_test, not to anonymous users, if you set that audience rule in chapter 12.</li>
+  </ol>
+  <h3>Site Manager (manager_test)</h3>
+  <ol>
+    <li>Open the main menu admin page. Expect: About, Stories, Genres, Contact items; change one and see it on the front end.</li>
+    <li>Edit the “Stories listing” view and confirm the exposed filters appear on /stories.</li>
+    <li>Open /admin/people. Expect: you can add the Author role to reader_test and remove it again.</li>
+    <li>Open /admin/config/development/performance. Expect: the page loads for you; the status report is green.</li>
+    <li>Try /admin/modules. Expect: access depends on the permission you were given; note what you see.</li>
+  </ol>
+  <h3>Administrator</h3>
+  <ol>
+    <li>Run <code>lando drush status</code>. Expect: Drupal 11.x, database connected, Drush 13.</li>
+    <li>Open /admin/reports/status. Expect: no errors; warnings explained.</li>
+    <li>Run a full export: <code>lando drush cex -y</code>. Expect: config files change only where you expected.</li>
+    <li>Run <code>lando drush cim -y</code> on a clean copy. Expect: no differences after <code>lando drush cex</code>.</li>
+  </ol>
+</section>
+
+<section id="ref-verify" class="chapter">
+  <h2>Unverified items</h2>
+  <div class="note">This guide was written from knowledge of Drupal 11 and common contrib modules, without checking every current release. Before you rely on any item below, check the project page on drupal.org and the Drupal 11 release notes. Items that could not be verified:
+  <ul>
+    <li><b>Lando:</b> recipe name and flags for <code>lando init</code> in your Lando version, and the default database host and credentials (check with <code>lando info</code>).</li>
+    <li><b>Drush 13 command names:</b> <code>site:install</code>, <code>cex</code>, <code>cim</code>, <code>deploy</code>, <code>entity:delete</code>, <code>pm:security</code>, <code>locale</code> and language commands. Run <code>lando drush list</code> to confirm.</li>
+    <li><b>Contrib compatibility with Drupal 11:</b> admin_toolbar, gin and gin_toolbar, pathauto, token, metatag, simple_sitemap, redirect, field_group, field_permissions, flag, honeypot, scheduler, symfony_mailer_lite, trigger or rules, tfa, seckit, config_split. Check each release’s “compatibility” line.</li>
+    <li><b>Olivero settings:</b> whether your release has a primary colour option, and the exact responsive breakpoint names for chapter 6.</li>
+    <li><b>Related stories block (chapter 11):</b> the exact Views setup depends on your field structure. Treat the description as a starting point.</li>
+    <li><b>Permission labels</b> in the matrix and the Content Moderation transition permission names.</li>
+    <li><b>Default text format and comment defaults</b> on your release.</li>
+    <li><b>Email notifications (chapter 19):</b> whether Trigger or Rules is the right, maintained module for D11 at the time you build.</li>
+    <li><b>Automatic updates module</b> status in your release, which changes how updates are applied.</li>
+    <li><b>robots.txt:</b> the sitemap line in chapter 16 needs a file edit outside the UI. The rules allow only settings.php edits, so skip it and submit the sitemap in Search Console instead.</li>
+  </ul></div>
+</section>
+
+<section id="guides" class="chapter">
+  <h2>Guide book: answers for every task</h2>
+  <p class="meta">Each answer is collapsed. Open it only after trying the task. Each answer links back to its task.</p>
+  <div id="guideList"></div>
+</section>
+
+</main>
+</div>
+
+<script>
+const CHAPTERS = [
+{n:1,title:"Install and basic site settings",goal:"Get a running Drupal 11 site on Lando with an admin account, and set the basics every later chapter depends on.",prereq:"Docker and Lando installed. Composer and Drush known to you.",
+cmds:[["Create the project and start Lando","lando init --source cwd --recipe drupal11 --webroot web --name storynest\nlando start"],["Install Drupal 11 into a sub-folder, then move it up","lando composer create-project drupal/recommended-project:^11 tmp --no-interaction\n# move the files from tmp to the project root, then remove tmp"],["Add Drush 13 and install the site","lando composer require drush/drush:^13 --no-interaction\nlando drush site:install standard --site-name=StoryNest --account-name=admin --account-mail=you@example.com --account-pass=CHOOSE_LOCAL_PASSWORD --db-url=mysql://drupal11:drupal11@database/drupal11 -y\nlando drush status\nlando drush uli"]],
+tasks:[
+{id:"1.1",t:"Build the local site",spec:"Project folder: storynest. Lando recipe for Drupal 11, webroot web.\nDrupal 11 latest stable 11.x, Standard profile, site name StoryNest.\nAdmin username: admin. Use a real email you can read.\nDone when: lando drush status shows Drupal 11.x.",g:{p:"Terminal only (no admin path yet)",s:"1. Install Docker and Lando.\n2. Create the folder and run lando init with the recipe.\n3. lando start.\n4. Create the project in tmp, move its files up, delete tmp.\n5. Require Drush 13, then site:install.\n6. lando drush uli to log in.",m:"Installing into a folder that is not empty.\nWrong database host in --db-url (the host is the Lando database service name, check with lando info).\nLeaving the tmp folder in place, which confuses later Composer runs.",c:"lando drush status shows Drupal 11.x and a working database. The login page loads at https://storynest.lndo.site/user/login."}},
+{id:"1.2",t:"Set the site identity",spec:"Site name: StoryNest. Slogan: Read, write and belong.\nSite email: a monitored address.\nLeave the front page until chapter 11.",g:{p:"Administration > Configuration > System > Basic site settings (/admin/config/system/site-information)",s:"Fill in Site name, Slogan and Email address, then Save configuration.",m:"Using a personal address as the site email on a live site.\nChanging the name here but not in the theme logo settings (done in chapter 2).",c:"The browser tab title on the front page starts with StoryNest."}},
+{id:"1.3",t:"Regional settings",spec:"Default time zone: Asia/Kolkata. First day of week: Monday.\nUse a medium date format that reads clearly: for example d M Y, h:i A.\nDone when: a new story shows its created date in IST.",g:{p:"Administration > Configuration > Regional and language > Regional settings and Date and time formats",s:"Set Default time zone and First day of week. Then open Date and time formats and check the Medium format.",m:"Setting the time zone only for your own account (set it on the site default, and let users keep their own unless you turn that off).\nChanging the date format after content exists, which only affects display.",c:"Open an existing node and check its Authored on time matches IST."}},
+{id:"1.4",t:"Private files and config sync (settings.php)",spec:"Allowed settings.php changes only:\n- $settings['file_private_path'] set to a folder outside the web root, for example ../private.\n- $settings['config_sync_directory'] set to ../config/sync (used in chapter 18).\nSet file system paths in the UI after the file change.",g:{p:"settings.php, then Administration > Configuration > Media > File system (/admin/config/media/file-system)",s:"1. Open web/sites/default/settings.php and add the two lines (keep the existing commented examples).\n2. Create the folders and make them writable.\n3. Reload the File system page and confirm the private path shows.\n4. lando drush cr.",m:"Putting the private folder inside web/, which makes it public.\nForgetting to make the folder writable by the web server user.",c:"Status report shows no file system errors. A private file path is set on the File system page."}},
+{id:"1.5",t:"Trusted hosts and Admin Toolbar",spec:"Trusted host patterns in settings.php cover storynest.lndo.site and localhost.\nInstall contrib Admin Toolbar (admin_toolbar and admin_toolbar_tools) with Composer, then enable it.\nDone when: the toolbar shows the top menu for admin.",g:{p:"settings.php, then Administration > Extend (/admin/modules)",s:"1. In settings.php, uncomment and edit the trusted_host_patterns array with the two hosts.\n2. lando composer require drupal/admin_toolbar.\n3. lando drush en admin_toolbar admin_toolbar_tools -y.\n4. Refresh the admin pages.",m:"Trusted host patterns that do not escape the dots, which block the site with a 403 or an error.\nEnabling the module without the tools sub-module.",c:"Visiting the site from the host name works with no trusted host error."}},
+{id:"1.6",t:"Cron and logs baseline",spec:"Automated cron stays enabled. Recent log messages are visible.\nRun cron once with Drush.\nDone when: /admin/reports/dblog lists recent entries.",g:{p:"Administration > Configuration > System > Cron (/admin/config/system/cron) and Reports > Recent log messages (/admin/reports/dblog)",s:"1. Confirm automated cron is on and set to an interval (for example 3 hours).\n2. lando drush cron.\n3. Open the recent log messages page.",m:"Assuming cron runs in local development. It only runs when triggered.\nTurning off the Database logging module (dblog).",c:"The log page shows a cron entry from your run."}}
+],
+done:["Admin login works from the Lando host name.","Site name, slogan and email are set.","Timezone is Asia/Kolkata.","Private files path is outside web/ and status report has no file system errors."],
+stretch:"Move the private folder outside the web root, upload a private file, and show that an anonymous request to its URL is denied."},
+
+{n:2,title:"Front-end theme and admin theme",goal:"Choose and set up the front-end and admin themes using only the UI: logo, colours, block regions, admin navigation.",prereq:"Chapter 1 done. Admin Toolbar enabled.",
+cmds:[["Install Gin admin theme (optional but recommended)","lando composer require drupal/gin drupal/gin_toolbar --no-interaction\nlando drush en gin gin_toolbar -y\nlando drush cr"]],
+tasks:[
+{id:"2.1",t:"Set the default themes",spec:"Front-end theme: Olivero, set as default.\nAdmin theme: Claro for now (chapter 2.2 may change it).\nDone when: the front end looks like Olivero for an anonymous visitor.",g:{p:"Administration > Appearance (/admin/appearance)",s:"Find Olivero and click Set as default. Then find Claro and set it as the administration theme.",m:"Setting an admin theme that is not installed.\nAssuming Olivero is the admin theme (it is the front-end theme).",c:"A private window shows Olivero; the admin pages show Claro or Gin."}},
+{id:"2.2",t:"Install Gin as the admin theme",spec:"Install the contrib Gin admin theme and its toolbar companion. Set Gin as the admin theme.\nLeave Claro installed as a fallback.\nDone when: admin pages show Gin, and the Gin settings page opens.",g:{p:"Administration > Appearance (/admin/appearance) and Gin settings (/admin/appearance/settings/gin)",s:"1. Composer require gin and gin_toolbar, then drush en.\n2. Set Gin as the administration theme.\n3. Open the Gin settings page and choose a density.",m:"Installing gin without gin_toolbar, so the toolbar looks mismatched.\nForgetting the cache rebuild after install.",c:"Gin shows on /admin/content. Claro is still listed under Appearance."}},
+{id:"2.3",t:"Logo and colours",spec:"Upload a logo (SVG preferred, PNG at least 180 px tall) and a favicon.\nBrand colour: #2f6f5e (use it for accents where your theme allows).\nDone when: the logo shows in the header and the favicon shows in the tab.",g:{p:"Administration > Appearance > Olivero settings (/admin/appearance/settings/olivero)",s:"Upload the logo, uncheck Use the default logo, and upload the favicon. Look for a primary colour setting. If your release lacks it, record that under Unverified items and set the accent colour through Gin settings instead.",m:"Uploading a logo with a transparent background that disappears in dark mode.\nChanging colours in a way that fails contrast.",c:"Logo is visible in both light and dark mode. The favicon appears in the tab."}},
+{id:"2.4",t:"Block regions and branding",spec:"Use the Olivero block layout to place: Site branding in Header; a Search block (added in chapter 15) in Header; the Footer menu later. Leave other regions empty for now.\nDone when: the header shows the logo and the site name on every page.",g:{p:"Structure > Block layout > Olivero (/admin/structure/block/list/olivero)",s:"1. Find the Header region.\n2. Place Site branding; keep the logo option on.\n3. Save block.",m:"Placing the same block twice in one region.\nForgetting to pick the region for the right theme (Olivero, not Claro).",c:"Each Olivero page shows the branding block. Anonymous users see it too."}},
+{id:"2.5",t:"Admin navigation and shortcuts",spec:"Create a shortcut set named StoryNest editors with shortcuts to: Stories listing (/stories, added in ch11), People, Content, Reports > Recent log messages.\nDone when: editor_test sees the shortcut set in the toolbar.",g:{p:"Administration > Configuration > User interface > Shortcuts (/admin/config/user-interface/shortcut)",s:"1. Add a shortcut set.\n2. Add each link with a clear title.\n3. Assign the set to the Editor role in the people permissions (chapter 9), or let the admin use it.",m:"Creating the shortcut set but not assigning it to any user or role.\nUsing very long titles that wrap in Gin.",c:"Logged in as editor_test, the shortcut list shows the new items."}}
+],
+done:["Olivero is the front-end default and Gin (or Claro) is the admin theme.","Logo and favicon show on every page.","Site branding block is in the header of Olivero.","Editor test user sees shortcut links."],
+stretch:"Compare Gin and Claro on the same page and write one sentence on which you prefer and why. Then set Gin density to compact and check it still reads well on a phone."},
+
+{n:3,title:"Taxonomy: genres, tags, age rating, reading level",goal:"Create four vocabularies that will classify stories consistently.",prereq:"Chapter 2 done. Editors can see the admin pages.",
+cmds:[["Export config after this chapter (optional habit)","lando drush cex -y"]],
+tasks:[
+{id:"3.1",t:"Genres vocabulary",spec:"Machine name: genres. Flat, no free tagging. No hierarchy.\nTerms: Fantasy, Science fiction, Mystery, Romance, Folklore and myth, Travel, Family and home, Memoir.\nDone when: the vocabulary overview shows eight terms.",g:{p:"Structure > Taxonomy > Add vocabulary (/admin/structure/taxonomy/add)",s:"1. Name: Genres. Machine name auto-fills as genres. Save.\n2. Open its overview and use Add term for each genre.",m:"Enabling multiple parents by accident (it is not needed here).\nSpelling variations that split the same genre into two terms.",c:"/admin/structure/taxonomy/manage/genres/overview lists eight terms."}},
+{id:"3.2",t:"Tags vocabulary",spec:"Machine name: tags. Free tagging on. No preset terms (authors create them).\nDone when: the vocabulary exists and a term can be created from its overview.",g:{p:"Structure > Taxonomy > Add vocabulary",s:"1. Name: Tags, machine name tags.\n2. Tick Free tagging.\n3. Save.",m:"Leaving free tagging off, which stops authors creating tags from the story form.",c:"Its settings page shows Free tagging ticked."}},
+{id:"3.3",t:"Age rating vocabulary",spec:"Machine name: age_rating. Flat. Terms in weight order: All ages (0), 8+ (1), 13+ (2), 16+ (3), 18+ (4).\nEach term has a short description.\nDone when: the overview lists the five terms in the right order.",g:{p:"Structure > Taxonomy (/admin/structure/taxonomy)",s:"1. Add vocabulary: Age rating.\n2. Add each term. Use the Weight field in the term form (or drag on the overview) to order them.",m:"Ordering alphabetically (8+ would then sort after 18+).\nUsing the vocabulary for something else later.",c:"Overview order runs All ages, 8+, 13+, 16+, 18+."}},
+{id:"3.4",t:"Reading level vocabulary",spec:"Machine name: reading_level. Flat. Terms in weight order: Beginner (0), Intermediate (1), Advanced (2).\nDone when: overview order is right and each term has a description.",g:{p:"Structure > Taxonomy > Add vocabulary",s:"Same steps as 3.3. Add the three terms and set their weights.",m:"Creating the terms without descriptions, so authors have no guidance.",c:"Overview order runs Beginner, Intermediate, Advanced."}}
+],
+done:["Four vocabularies exist: genres, tags, age_rating, reading_level.","Genres has eight terms, age rating and reading level are in the right order."],
+stretch:"Add a Reading level description that tells authors roughly what age the text suits. Then check it appears on the term page."},
+
+{n:4,title:"Content types: Story, Basic page, Announcement",goal:"Create the three content types the site needs and remove the unused Article type.",prereq:"Chapter 3 done.",
+cmds:[],
+tasks:[
+{id:"4.1",t:"Create the Story content type",spec:"Label: Story. Machine name: story. Description: a short community story with cover, genres and reading level.\nRevisions: on by default. Display submitted information: off.\nComments: Open, threaded, 20 per page, comments need approval.\nDone when: /node/add lists Story.",g:{p:"Structure > Content types > Add content type (/admin/structure/types/add)",s:"1. Name and description. Machine name story.\n2. Publishing options: Create new revision on; Display author and date off.\n3. Save and continue.\n4. Under Comments settings (on the same type’s edit page), set Default comment setting to Open, Threading on, and Approval required.",m:"Forgetting revisions, which later makes the rejection note impossible to read.\nLeaving Display submitted on, which puts author names and dates on every card.",c:"Edit the type and confirm Create new revision is ticked and comments are Open with Approval required."}},
+{id:"4.2",t:"Create the Announcement content type",spec:"Label: Announcement. Machine name: announcement.\nRevisions off. Comments hidden (Hidden). Display submitted off.\nDone when: /node/add lists Announcement.",g:{p:"Structure > Content types > Add content type",s:"Name and description, machine name announcement. Untick Create new revision. Under Comments, set Hidden.",m:"Leaving comments open on announcements.",c:"The type edit page shows comments as Hidden."}},
+{id:"4.3",t:"Remove the Article content type",spec:"Delete all Article content first, then delete the Article content type.\nDone when: the content type list has no Article.",g:{p:"Structure > Content types > Article > Delete (/admin/structure/types/manage/article/delete). Content list: /admin/content",s:"1. Filter /admin/content by Article and delete the nodes (or use Drush: lando drush entity:delete node --bundle=article, verify the syntax first).\n2. Open the Article type, then Delete.",m:"Deleting the type while Article content exists, which Drupal will not allow.\nLeaving a Views listing that still refers to Article.",c:"/admin/structure/types lists Story, Basic page and Announcement only."}},
+{id:"4.4",t:"Check Basic page",spec:"Basic page is kept. Revisions on. Comments hidden.\nDone when: the Basic page type shows those settings.",g:{p:"Structure > Content types > Basic page (/admin/structure/types/manage/page)",s:"Open the type. Set revisions on and comments to Hidden. Save.",m:"Adding fields to Basic page that the menus and aliases do not need.",c:"Node add form for a Basic page shows Title and Body only."}}
+],
+done:["Story, Basic page and Announcement exist at /node/add.","Article is removed.","Story has revisions on and comments open with approval."],
+stretch:"Write a short help text for Story and Announcement, then read each as an author would and tighten any sentence that is unclear."},
+
+{n:5,title:"Fields, form modes, view modes, field groups",goal:"Give stories and announcements the fields, displays and grouping that authors and readers need.",prereq:"Chapters 3 and 4 done.",
+cmds:[["Clear caches after field changes","lando drush cr"]],
+tasks:[
+{id:"5.1",t:"Story text (body) with summary",spec:"Story body: label Story text, required, text format left unset (chapter 7 sets it).\nSummary shown on the form, with help text: Write 2 to 4 sentences for the story card.\nDone when: the Story form shows a Story text field with a Summary box.",g:{p:"Structure > Content types > Story > Manage fields (/admin/structure/types/manage/story/fields)",s:"1. Body is added by default. Edit it: label Story text, required on.\n2. Edit the form display: show summary.\n3. Add help text.",m:"Leaving body optional, which lets empty stories be saved.\nForgetting the summary (the story card needs it).",c:"Story form shows Story text with a Summary box."}},
+{id:"5.2",t:"Classification fields",spec:"Add these fields to Story:\n- Genres: entity reference, vocabulary genres, 1 to 2 values, required, checkboxes.\n- Tags: entity reference, vocabulary tags, unlimited values, autocomplete that creates new tags.\n- Age rating: entity reference, vocabulary age_rating, 1 value, required, select list.\n- Reading level: entity reference, vocabulary reading_level, 1 value, required, select list.\nDone when: all four fields appear on the Story form and can be saved.",g:{p:"Story > Manage fields > Add field (/admin/structure/types/manage/story/fields)",s:"For each field: Add field, type Reference > Taxonomy term, name the field, pick the vocabulary, set cardinality, then set Required and the widget on the form display.",m:"Choosing Term reference with the wrong vocabulary.\nLeaving the Genres cardinality at unlimited (spec says 2 maximum).\nAllowing new terms in Age rating or Reading level, which lets authors invent ratings.",c:"Save a test story with two genres, two tags, one age rating and one reading level. The values show on the full page."}},
+{id:"5.3",t:"Featured flag",spec:"Field: Featured. Type boolean. Default off. Form widget: checkbox.\nDo not hide it from editors yet. Chapter 9 restricts it.\nDone when: Featured is on the Story form.",g:{p:"Story > Manage fields",s:"Add a Boolean field named Featured, default value unticked, widget checkbox.",m:"Assuming the form mode hides it from authors. It does not. Chapter 9 uses a field permission.",c:"The field exists and an editor can tick it on a story."}},
+{id:"5.4",t:"Announcement fields",spec:"Announcement fields:\n- Body: required.\n- Audience: list (text), values Everyone, Readers, Authors, Editors. 1 value, required, default Everyone.\n- Expires: date only, optional.\nDone when: each field is saved on a test announcement.",g:{p:"Structure > Content types > Announcement > Manage fields",s:"Add a list (text) field for Audience with the four values, then a date field set to date only for Expires. Make Body required.",m:"Using free text for Audience, which lets editors type inconsistent values.\nForgetting the date-only setting, which adds a time picker to Expires.",c:"An announcement saves with Audience Readers and an expiry date."}},
+{id:"5.5",t:"View modes: Card and display order",spec:"Create a view mode named Card for Story.\nFull display order: Story text, Genres, Tags, Age rating, Reading level (Featured hidden from readers).\nCard display: Title, Genres, Reading level, Summary (cover added in chapter 6).\nDone when: Full and Card show the right fields in the right order.",g:{p:"Story > Manage display (/admin/structure/types/manage/story/display) and Custom display settings",s:"1. Under Custom display settings, add a view mode Card.\n2. On Manage display for Default, drag fields into the order above and hide Featured.\n3. On Card, enable only the four or five fields you listed.",m:"Forgetting to enable the custom Card display, so the Card settings are not used.\nLeaving labels visible on the card.",c:"A story page and its Card version show different field sets."}},
+{id:"5.6",t:"Field groups",spec:"On the Story form, group Genres, Tags, Age rating and Reading level into a details group labelled Classification, open by default.\nOn the Story full display, group age rating and reading level into a closed group labelled Story details.\nDone when: the form shows one Classification group.",g:{p:"Story > Manage form display and Manage display (Field group contributed module)",s:"1. Install the contrib field_group module with Composer, then drush en.\n2. On Manage form display, click Add group, choose Details, add the four fields.\n3. Repeat on Manage display for Story details (closed).",m:"Creating a group with no fields, which shows an empty box.\nForgetting Save after each group.",c:"Story form shows Classification open. Full page shows Story details closed."}}
+],
+done:["Story form has body, summary, genres, tags, age rating, reading level and featured.","Announcement form has body, audience and expiry.","Full and Card displays differ as specified.","Field groups show on the Story form."],
+stretch:"Add an integer field called Reading time (minutes) to Story, with a short help text saying editors enter it by hand. Decide whether it belongs on the card, and say why."},
+
+{n:6,title:"Media library, image styles, responsive images",goal:"Use the Media library for story covers and serve them responsively.",prereq:"Chapter 5 done.",
+cmds:[["Check the Media modules are enabled","lando drush en media media_library -y\nlando drush cr"]],
+tasks:[
+{id:"6.1",t:"Enable and check Media",spec:"Core Media and Media library modules enabled. An Image media type exists.\nDone when: /admin/content/media loads and shows the Media library view.",g:{p:"Extend (/admin/modules) and Structure > Media types (/admin/structure/media)",s:"Enable Media and Media library. Open Media types and confirm Image exists.",m:"Deleting the Image media type while stories reference it.",c:"/admin/content/media loads with a grid or table view."}},
+{id:"6.2",t:"Image media type",spec:"Media type Image: field Alt text required. Allowed extensions jpg, png, webp. Maximum file size 5 MB. Upload directory media/[date:custom:Y-m].\nDone when: uploading a 6 MB file is refused.",g:{p:"Structure > Media types > Image > Manage fields (/admin/structure/media/manage/image/fields)",s:"Edit the image field: extensions, maximum size and upload directory with the token. Make Alt text required.",m:"Leaving alt text optional, which fails accessibility checks.\nTypo in the token, which creates a folder literally named like the token.",c:"Upload a 6 MB image: refused. Upload a small one without alt text: refused."}},
+{id:"6.3",t:"Story cover field (media reference)",spec:"Story field: Cover. Type Media reference, media type Image only, 1 value, required, Media library widget.\nDone when: the Story form has a Cover button that opens the Media library.",g:{p:"Story > Manage fields > Add field (/admin/structure/types/manage/story/fields)",s:"Add field Reference > Media, type Image, cardinality 1, required. On the form display, choose Media library. On the view displays, choose Media (thumbnail or Image) and set the style in chapter 6.5.",m:"Choosing Image (file) instead of Media reference, which prevents reuse across stories.\nAllowing more than one cover.",c:"Story form shows a Cover box that opens the Media library."}},
+{id:"6.4",t:"Image styles",spec:"Three image styles:\n- story_hero: 1200 x 630, scale and crop.\n- story_card: 640 x 360, scale and crop.\n- story_thumb: 160 x 160, square crop.\nDone when: each style lists the correct dimensions.",g:{p:"Administration > Configuration > Media > Image styles (/admin/config/media/image-styles)",s:"Add image style, name, then Add effect: Scale and crop, set width and height. Save.",m:"Using Scale only, which can leave cards with uneven crops.\nNaming styles with spaces, which makes machine names messy.",c:"story_card shows Scale and crop 640 x 360 in the effects list."}},
+{id:"6.5",t:"Responsive image style",spec:"Responsive image style: story_responsive.\nDesktop breakpoint uses story_hero; mobile uses story_card. Use the breakpoints from the front-end theme.\nDone when: the page source shows a srcset with both sizes.",g:{p:"Administration > Configuration > Media > Responsive image styles (/admin/config/media/responsive-image-style)",s:"Add style, pick the theme breakpoints, assign story_hero to the wide breakpoint and story_card to the narrow one, then Save.",m:"Choosing breakpoints from a different theme.\nLeaving the fallback image style empty.",c:"View page source on a story: the cover image has srcset and sizes."}},
+{id:"6.6",t:"Apply the image styles in displays",spec:"Story full display: cover uses story_responsive.\nStory Card display: cover uses story_card.\nDone when: the cover appears correctly on a full story and in listings.",g:{p:"Story > Manage display (Default and Card)",s:"On Default, set the Cover formatter to a responsive image style. On Card, set the same field to Responsive image with story_responsive or story_card.",m:"Leaving the formatter as a generic image, which loses srcset.",c:"Full story and Card both show a cover."}},
+{id:"6.7",t:"Upload five test images",spec:"Upload five freely licensed photos to the Media library with alt text. Use them as covers for the sample stories.\nDone when: five Image media items exist.",g:{p:"Content > Media (/admin/content/media) and Add media",s:"Add media > Image. Upload, write alt text that describes the picture, and save.",m:"Uploading images without alt text, which the required field will block.",c:"The Media library shows five items with alt text."}}
+],
+done:["Cover field is a Media reference limited to Image.","Three image styles and one responsive style exist.","Page source shows srcset on a story cover."],
+stretch:"Add a fourth image style for social sharing at 1200 x 630 and use it in chapter 16 metatags later. Note which Drupal entity it belongs to."},
+
+{n:7,title:"Text formats and editor",goal:"Give authors a safe editor with a limited toolbar, and keep Full HTML for administrators only.",prereq:"Chapter 6 done. Roles are not yet configured, so test with admin and then again in chapter 9.",
+cmds:[],
+tasks:[
+{id:"7.1",t:"Create the Author HTML format",spec:"Name: Author HTML. Machine name: author_html. Editor: CKEditor 5.\nToolbar: bold, italic, Heading 2 and 3, bulleted list, numbered list, blockquote, link, undo, redo. No images, tables, or source editing.\nFilters on: Limit allowed HTML tags (p, br, strong, em, h2, h3, ul, ol, li, blockquote, a with href), Convert URLs into links, Correct faulty HTML.\nDone when: the format saves and a test post shows only the allowed tags.",g:{p:"Administration > Configuration > Content authoring > Text formats and editors (/admin/config/content/formats) then Add text format",s:"1. Add text format, name Author HTML.\n2. Choose CKEditor 5 as the editor and tick the toolbar buttons above.\n3. Under Enabled filters, tick the three filters and enter the allowed tags.\n4. Save.",m:"Leaving the Limit allowed HTML tags list empty, which allows anything.\nAllowing images in body, which bypasses the cover field.",c:"Type a script tag in a test story body with Author HTML; it is removed on view."}},
+{id:"7.2",t:"Set Author HTML as the default body format",spec:"Set the site default text format to Author HTML.\nDone when: a new Story body shows Author HTML selected by default.",g:{p:"Text formats (/admin/config/content/formats)",s:"Set the default format on the Text formats page. Check the Story body field on a new story form.",m:"Assuming the body field picks the default automatically in every release. Check it.",c:"Start a new story; the format shown is Author HTML."}},
+{id:"7.3",t:"Comment format",spec:"Comments use Restricted HTML (core). Authenticated users can use it. Anonymous users cannot comment.\nDone when: the comment form shows Restricted HTML for a reader.",g:{p:"Text formats and People permissions (/admin/people/permissions)",s:"Check Restricted HTML is allowed for the Authenticated role. Full comment permission arrives in chapter 9.",m:"Allowing Full HTML for readers.",c:"Log in as reader_test and see the comment form."}},
+{id:"7.4",t:"Restrict Full HTML",spec:"Full HTML is used by Administrator only. Site Manager, Editor, Author and Authenticated do not get it.\nDone when: only Administrator sees Full HTML in the format list.",g:{p:"People permissions (/admin/people/permissions)",s:"Filter for Full HTML and check the box for Administrator only. Save.",m:"Granting Full HTML to Site Manager because it is convenient.",c:"As editor_test (once created in chapter 9), Full HTML is not offered."}}
+],
+done:["Author HTML has a limited toolbar and filters.","New stories default to Author HTML.","Full HTML is limited to Administrator."],
+stretch:"Turn on CKEditor 5 autoformat and special characters. Write a test story with curly quotes and an em dash, then check the output."},
+
+{n:8,title:"User fields, profile display, registration, account emails",goal:"Let readers register, verify their email, and show a short public profile.",prereq:"Chapter 7 done.",
+cmds:[],
+tasks:[
+{id:"8.1",t:"Profile fields",spec:"Fields on user:\n- Display name: text, max 60, optional.\n- Bio: long text, plain text, max 500 characters, optional.\n- Favourite genres: reference to genres, unlimited, optional, checkboxes.\nDone when: the user edit form shows all three.",g:{p:"Configuration > People > Account settings > Manage fields (/admin/config/people/accounts/fields)",s:"Add each field. For Bio, choose Plain text and set the maximum length in the field settings.",m:"Allowing Full HTML in Bio.\nChoosing Term reference with the wrong vocabulary for favourite genres.",c:"Log in as reader_test and see the three fields on Edit."}},
+{id:"8.2",t:"Registration",spec:"Who can register: Visitors. Require email verification: on. Administrator approval: off. Default roles: none.\nDone when: /user/register shows the form and sends a verification email.",g:{p:"Account settings (/admin/config/people/accounts)",s:"Under Registration and cancellation, pick Visitors, tick Require email verification, and leave the approval setting off.",m:"Choosing Visitors, but administrator approval is required without a process to approve people.",c:"Register a new account in a private window: you get a confirmation screen, not an instant login."}},
+{id:"8.3",t:"Account emails",spec:"Edit these emails: Welcome (no approval needed), Email verification, Password reset. Subject and body must use [site:name] and [user:display-name] tokens.\nDone when: each email preview shows the site name.",g:{p:"Account settings > Emails (/admin/config/people/accounts)",s:"Open each vertical tab, edit the subject and body, and save. Use the Token browser (token module) to insert tokens.",m:"Typing the token names by hand and misspelling them, which sends raw text.",c:"Register a test account and read the verification email in your mail catcher."}},
+{id:"8.4",t:"Profile display",spec:"User display: show picture, display name, bio, favourite genres, member since (created date). Hide email, roles and password.\nDone when: /user/[id] shows the fields in that set.",g:{p:"Account settings > Manage display (/admin/config/people/accounts/display)",s:"Drag fields into order, set the picture formatter to a thumbnail, and hide email and roles.",m:"Leaving the email field on the public display.",c:"Anonymous visitor sees name, bio and genres; not email."}},
+{id:"8.5",t:"Test the reader journey",spec:"Register a new reader, verify the email, fill the profile, and log in.\nDone when: the profile page shows the bio and favourite genres.",g:{p:"Front end and your mail catcher (see Unverified items for Lando mail)",s:"Use a private window. Register, read the email, follow the link, fill the profile.",m:"Not having a mail catcher, so the verification link never arrives. Check which mail service your Lando setup provides.",c:"Profile page matches what you entered."}}
+],
+done:["Readers can register and verify their email.","Account emails show the site name and user display name.","Profile shows bio and favourite genres to anonymous visitors."],
+stretch:"Add a reader-facing field called Preferred reading level that uses the reading_level vocabulary. Explain what it should and should not change on the site."},
+
+{n:9,title:"Roles and permissions",goal:"Create the roles, apply the permission matrix, and restrict the Featured field.",prereq:"Chapters 7 and 8 done.",
+cmds:[["Install field permissions (for the Featured field)","lando composer require drupal/field_permissions\nlando drush en field_permissions -y\nlando drush cr"]],
+tasks:[
+{id:"9.1",t:"Create roles",spec:"Create three roles: Author (machine name author), Editor (editor), Site Manager (site_manager).\nDone when: /admin/people/roles lists them with the right machine names.",g:{p:"People > Roles > Add role (/admin/people/roles/add)",s:"Enter the label; the machine name fills in. Save for each role.",m:"Naming the role Manager when the spec says Site Manager (keep the label exactly).",c:"Roles page lists Author, Editor, Site Manager."}},
+{id:"9.2",t:"Author request process",spec:"Process in writing, configured in chapter 14: reader sends an Author request via the site contact form. Site Manager reviews and adds the Author role.\nDone when: you have tested the process once with reader_test.",g:{p:"People (/admin/people), then edit user",s:"Open the user, tick Author under Roles, save. The reader gets no automatic email unless you set one up.",m:"Letting readers add their own role.",c:"reader_test has the Author role and can open /node/add/story."}},
+{id:"9.3",t:"Apply the permission matrix",spec:"Apply the matrix in the Reference section to all six roles.\nDone when: each test user matches its column for the rows you can check now (the rest are checked in chapter 10 and in the end-to-end tests).",g:{p:"People > Permissions (/admin/people/permissions)",s:"Use the per-role page (/admin/people/permissions/author etc.), filter by name, tick, save. Work one role at a time.",m:"Applying Administer site rights to Site Manager by mistake.\nForgetting that Anonymous and Authenticated are separate columns.",c:"Each role page matches the matrix column."}},
+{id:"9.4",t:"Restrict the Featured field",spec:"Featured is editable and viewable by Editor, Site Manager and Administrator only.\nDone when: an Author does not see Featured on the story form.",g:{p:"People > Permissions (/admin/people/permissions) filtered for Featured, or the field permissions page for Story",s:"After installing field_permissions, find the Featured field permission and tick Edit for Editor, Site Manager and Administrator. Leave Author without it.",m:"Thinking the form mode will hide it. Form modes are not per role.",c:"Log in as author_test: Featured is not on the form."}},
+{id:"9.5",t:"Check what each role can see",spec:"Log in as each test user and open the admin toolbar.\nDone when: Author cannot open /admin/content, Editor cannot open /admin/structure, Site Manager cannot update Drupal.",g:{p:"Each test user’s toolbar, plus the paths in the end-to-end tests",s:"Visit a short list of admin paths as each role and note the result.",m:"Testing as admin and believing the result applies to others.",c:"Your notes match the end-to-end test scripts."}}
+],
+done:["Three roles exist with the right machine names.","Permission matrix applied for every role.","Featured is hidden from Author and visible to Editor.","Author request process tested once."],
+stretch:"Create a fourth role called Reviewer with only comment-approval rights. Decide whether it adds value to StoryNest and say why."},
+
+{n:10,title:"Editorial workflow (Content Moderation) and revisions",goal:"Make stories move from draft to review to published, with a rejection note kept in the revision history.",prereq:"Chapter 9 done.",
+cmds:[],
+tasks:[
+{id:"10.1",t:"Enable Workflows and Content Moderation",spec:"Core modules Workflows and Content Moderation enabled.\nDone when: /admin/config/workflow/workflows loads.",g:{p:"Extend (/admin/modules) then Configuration > Workflow (/admin/config/workflow/workflows)",s:"Enable both modules. Open the workflows list.",m:"Enabling Content Moderation on a site that already has many published nodes without checking their state.",c:"The workflows page loads."}},
+{id:"10.2",t:"Create the Story editorial workflow",spec:"Name: Story editorial. Apply to Story.\nStates: Draft (unpublished), Pending review (unpublished), Published (published), Archived (unpublished).\nDone when: the workflow lists four states and is applied to Story only.",g:{p:"Configuration > Workflow > Add workflow (/admin/config/workflow/workflows/add)",s:"Add a workflow. Add the four states with the right publishing setting. Under Content types, tick Story.",m:"Leaving Announcement or Basic page on the workflow by mistake.",c:"Story edit form shows a Moderation state dropdown with the four states."}},
+{id:"10.3",t:"Transitions",spec:"Transitions for Story editorial:\n- Save as draft (new or draft to Draft).\n- Submit for review (Draft to Pending review).\n- Approve and publish (Pending review to Published).\n- Reject to draft (Pending review to Draft).\n- Create new draft (Published to Draft).\n- Archive (Draft or Published to Archived).\nDone when: each transition exists with the right from and to states.",g:{p:"Workflow > Story editorial > Transitions (edit the workflow)",s:"Add each transition with its From and To states and a label. Save.",m:"Letting Published go straight to Archived without a draft step, which hides edits from the queue.\nUsing one transition for reject and approve.",c:"Transitions table shows six rows."}},
+{id:"10.4",t:"Permissions for transitions",spec:"Grant the transition permissions per the matrix: Author gets submit only, Editor and Site Manager get the rest. Administrator gets all.\nDone when: reader and anonymous have none.",g:{p:"People > Permissions, search for the workflow name",s:"Find Use Story editorial transition permissions (names vary) and tick per role.",m:"Forgetting Author needs to see drafts to submit them.",c:"Author sees Submit for review on a draft and not Approve."}},
+{id:"10.5",t:"Announcements: no workflow",spec:"Announcements are not moderated. Editors publish directly.\nDone when: the Announcement form has no moderation state field.",g:{p:"Story editorial workflow > Content types (uncheck Announcement if it was added)",s:"Confirm Announcement is not ticked on the workflow.",m:"Assuming Announcement inherits the Story workflow.",c:"Announcement form shows Published directly."}},
+{id:"10.6",t:"Revision notes for rejections",spec:"When an editor rejects, the revision log message holds the note. Core does not enforce this, so the rule is part of the editor checklist.\nDone when: the rejected sample story shows its note in the revision history.",g:{p:"Story edit form (Revision information) and /node/[id]/revisions",s:"Editor opens a pending story, changes state with Reject, writes a note in Revision log message, saves. Then open Revisions.",m:"Leaving the note empty. Core will not stop you.",c:"Revisions tab shows the note with the timestamp."}}
+],
+done:["Story editorial workflow is applied to Story only.","Author can submit, editor can approve or reject.","Rejection note is visible in revisions.","Announcements publish directly."],
+stretch:"Write a one-page editor checklist (as a Basic page on the site) explaining how to approve, reject and feature a story. Keep it short enough to read in one minute."},
+
+{n:11,title:"Views",goal:"Build the lists and pages readers, authors and editors use.",prereq:"Chapters 5 and 10 done. Install Flag now for the bookmarks view (chapter 14 configures it).",
+cmds:[["Install Flag for bookmarks (configured later)","lando composer require drupal/flag\nlando drush en flag -y\nlando drush cr"]],
+tasks:[
+{id:"11.1",t:"Home (featured) page",spec:"View: Home featured. Path /home. Page display, shows 6 items, Card view mode.\nFilter: Published = yes, Featured = yes. Sort: Changed, newest first.\nThen set /home as the site front page (chapter 13 sets the alias).\nDone when: /home shows only featured, published stories.",g:{p:"Structure > Views > Add view (/admin/structure/views/add)",s:"1. Show Content of type Story, sorted by Changed descending.\n2. Create a page, path home, 6 items, format Unformatted list with the Card view mode.\n3. Add filters Published and Featured.\n4. Save.",m:"Forgetting the Published filter, which shows drafts to everyone.\nCaching settings left at default when you change filters often.",c:"Anonymous visitor sees only featured, published stories on /home."}},
+{id:"11.2",t:"Stories listing with exposed filters",spec:"View: Stories listing. Path /stories. 12 items per page, full pager.\nExposed filters: keyword (title or Story text contains), Genres (select), Age rating (select), Reading level (select). Sort: newest, title A to Z.\nPublished only.\nDone when: each filter narrows the list and the URL updates.",g:{p:"Views > Stories listing > Edit (/admin/structure/views/view/stories_listing)",s:"Create a page, add the four exposed filters, set exposed form to inline, add sort options, add the Published filter (not exposed).",m:"Exposing the Published filter, which lets users change it in the URL.\nUsing a free-text filter on the term name instead of the term ID.",c:"Filter for Fantasy and 8+ returns The Lantern Under the Tide."}},
+{id:"11.3",t:"Genre pages",spec:"View: Genre stories. Path /genres/%. Contextual filter on the Genres field term ID. If the argument is missing, show 404.\nDone when: /genres/[term id] shows only stories in that genre.",g:{p:"Views > Add view > page with path genres/%",s:"Add a contextual filter on the Genres field, Provide default value: not set, Display: all values if argument is missing (or 404, your choice; say which). Check the page for one term.",m:"Using the term name in the URL, which is harder to maintain than the ID.",c:"/genres/[id] for Fantasy lists only Fantasy stories."}},
+{id:"11.4",t:"Author page",spec:"View: Author stories. Path /author/%. Contextual filter: Authored by (user ID). Header shows the author’s display name (token) and bio.\nDone when: /author/[uid] shows the author’s published stories and their name.",g:{p:"Views > Add view > page with path author/%",s:"Add contextual filter Authored by (ID), add Published filter, add a Header with the display name token from the user field.",m:"Showing drafts on the public author page.",c:"/author/[author_test uid] lists only published stories."}},
+{id:"11.5",t:"My stories",spec:"View: My stories. Path /my-stories. Access: Author role.\nFilter: Authored by = current user. Show all states, with the Moderation state shown in the table.\nDone when: author_test sees drafts and pending stories here, and reader_test cannot open the page.",g:{p:"Views > Add view > page with path my-stories",s:"Add filter Authored by = Current user. Add the Moderation state field. Set page access to Role: Author.",m:"Using Published filter here, which hides the author’s own drafts.",c:"author_test sees drafts; reader_test gets access denied."}},
+{id:"11.6",t:"My bookmarks",spec:"View: My bookmarks. Path /my-bookmarks. Access: Authenticated.\nRelationship: Flagged content by current user (Flag module, configured in chapter 14).\nDone when: the page lists stories bookmarked by the logged-in user.",g:{p:"Views > Add view > page, relationship from the Flag module",s:"Add a relationship to the flag (Bookmark) for current user. Add Published filter. Set access to Authenticated.",m:"Creating the flag after the view and forgetting the relationship.",c:"After bookmarking in chapter 14, the story appears here."}},
+{id:"11.7",t:"Moderation queue",spec:"View: Editorial queue. Path /editorial/queue. Access: Editor role.\nFilter: Moderation state = Pending review. Sort: created, oldest first.\nDone when: editor_test sees Notes on a Night Train and Author cannot open the page.",g:{p:"Views > Add view > page with path editorial/queue",s:"Add the Moderation state filter with value Pending review. Sort by Authored on ascending. Set access to Role: Editor.",m:"Using the Published filter, which hides pending stories.",c:"Queue shows only Pending review stories, oldest first."}},
+{id:"11.8",t:"Related stories block",spec:"View display: block named Related stories. Shows 4 stories with the same genre as the story on the page, excluding that story.\nDone when: a story page shows four related stories, not the story itself.",g:{p:"Views > Add view > block display (Related stories)",s:"Approach to try (verify in your release): add the Genres field as a relationship, use a contextual filter fed by the current node, and exclude the current node by ID. If that gets complicated, record what you tried in Unverified items.",m:"Showing the current story in its own related list.\nForgetting the Published filter.",c:"On a story page, the related block lists four other published stories in the same genre."}}
+],
+done:["Home, Stories, Genre, Author, My stories, Bookmarks and Moderation queue pages exist.","Each page shows only what its role should see.","Related stories block works on a story page."],
+stretch:"Add an RSS feed display to the Stories listing that shows the latest 20 published stories."},
+
+{n:12,title:"Blocks, block placement and Layout Builder",goal:"Place the right blocks for each role and build a story page layout.",prereq:"Chapter 11 done.",
+cmds:[],
+tasks:[
+{id:"12.1",t:"Place the main blocks",spec:"Olivero regions: Main navigation (menu from chapter 13), Search (chapter 15), Footer menu (chapter 13), Breadcrumbs (chapter 13).\nDone when: each block is visible on the right pages.",g:{p:"Structure > Block layout > Olivero (/admin/structure/block/list/olivero)",s:"Place each block in its region. Leave the menu blocks empty until chapter 13 creates their menus.",m:"Placing blocks in the Claro region list after Olivero is default.",c:"Each block appears on the front end after its menu or search exists."}},
+{id:"12.2",t:"Become-an-author block",spec:"Custom block: Become an author. Short text linking to /help (the contact page from chapter 14).\nVisible only to logged-in users who do not have the Author role.\nDone when: reader_test sees it and author_test does not.",g:{p:"Structure > Block layout > Custom block library (/admin/content/block) and Place block",s:"1. Create a custom block with the text.\n2. Place it in Sidebar.\n3. Under Visibility, set Roles to Authenticated and exclude Author (set visibility for the role conditions as the UI allows).",m:"Using only Authenticated, which also shows the block to authors.",c:"reader_test sees the block; author_test does not."}},
+{id:"12.3",t:"Layout Builder for the Story page",spec:"Enable Layout Builder for the Story full display. Do not allow per-node overrides.\nLayout: two columns. Main: cover, Story text. Sidebar: Story details group (age rating, reading level, genres, tags), Related stories block.\nDone when: a story page shows the two columns.",g:{p:"Story > Manage display (/admin/structure/types/manage/story/display) with Use Layout Builder ticked",s:"1. Tick Use Layout Builder for Default.\n2. Untick Allow each content item to have its overrides.\n3. Add a two-column section, move fields in, place the Related stories block.",m:"Allowing overrides, so each story can drift from the layout.\nForgetting to place Related stories in the sidebar.",c:"Story page shows the two-column layout with the related block."}},
+{id:"12.4",t:"Announcement banner",spec:"Block: Announcement banner. Shows the latest published announcement whose Audience matches the current user (Everyone for anonymous, Readers for readers, and so on). Placed in the Header region.\nDone when: each role sees the banner it should.",g:{p:"Views > Add view (block display) and Block layout",s:"Create a block view of Announcement, filtered Published, sorted by created descending, 1 item. Add a filter on Audience matched to a role (verify how to match the current user’s role in your release). Place the block in Header.",m:"Showing expired announcements (use the Expires date filter).",c:"Anonymous sees only the Everyone announcement; reader_test sees Readers too."}}
+],
+done:["Blocks are placed in Olivero regions only.","Become-an-author block is only for readers.","Story page uses the Layout Builder two-column layout.","Announcement banner matches audience."],
+stretch:"Build a Layout Builder layout for the About page (Basic page) with a hero image and two text columns. Keep it consistent with the story layout."},
+
+{n:13,title:"Menus, breadcrumbs, URL aliases, redirects, 403 and 404 pages",goal:"Make navigation and URLs clear, handle old and missing URLs, and set error pages.",prereq:"Chapter 12 done.",
+cmds:[["Install Pathauto and Redirect","lando composer require drupal/pathauto drupal/redirect drupal/token\nlando drush en pathauto token redirect -y\nlando drush cr"]],
+tasks:[
+{id:"13.1",t:"Main and footer menus",spec:"Main menu: Home (/home), Stories (/stories), Genres (child items: each genre), About (/about), Contact (/help).\nFooter menu: About, Contact, Terms (a basic page at /terms).\nDone when: both menus show the right items in order.",g:{p:"Structure > Menus (/admin/structure/menu)",s:"Open Main navigation, add links, drag to order, add children for genres. Repeat for Footer.",m:"Linking to aliases before they exist, which gives broken links.",c:"Each menu item resolves to a page; no 404s."}},
+{id:"13.2",t:"Breadcrumbs",spec:"Breadcrumb block placed in the Content region of Olivero. Hidden on the front page.\nDone when: a story page shows Home > Stories > Story title.",g:{p:"Block layout (Olivero)",s:"Place the Breadcrumbs block, set visibility to hide on the front page path.",m:"Showing breadcrumbs on the front page.",c:"A story page shows the breadcrumb trail."}},
+{id:"13.3",t:"Pathauto URL patterns",spec:"Story: /stories/[node:title]. Basic page: /[node:title]. Announcement: /news/[node:title]. User: /members/[user:name].\nDone when: a new story gets a clean alias automatically.",g:{p:"Configuration > URL aliases > Patterns (/admin/config/search/path/patterns)",s:"Set each pattern, Save. Then Bulk generate aliases for existing content.",m:"Patterns that use [node:nid] only, which are not readable.\nBulk generating without checking the results.",c:"New story has an alias starting /stories/."}},
+{id:"13.4",t:"Author page alias and clean-up",spec:"Check that /author/[uid] pages and /members/[name] pages do not conflict.\nDone when: both load and point to the right user.",g:{p:"URL aliases (/admin/config/search/path)",s:"Review the alias list, delete duplicates, check each member page.",m:"Two aliases for the same path.",c:"No duplicate alias appears in the list."}},
+{id:"13.5",t:"Redirects",spec:"Create a redirect from /about-us to /about. Also create one from /article/[something] to /stories if you deleted Article content earlier (only if such URLs existed).\nDone when: /about-us lands on /about with a 301.",g:{p:"Configuration > Search and metadata > URL redirects (/admin/config/search/redirect)",s:"Add redirect: From /about-us, To /about, status 301.",m:"Creating a redirect loop (From and To pointing to each other).",c:"Visit /about-us: you end on /about."}},
+{id:"13.6",t:"Access denied (403) and not found (404) pages",spec:"Create two basic pages: Access denied (alias /403) and Page not found (alias /404). Set them in site information as the 403 and 404 pages.\nThe 404 page includes a line: Try the search or browse stories.\nDone when: /no-such-page shows the 404 page, and a private story returns the 403 page.",g:{p:"Basic site settings (/admin/config/system/site-information) and Content > Add content > Basic page",s:"1. Create the two basic pages with the paths above.\n2. In site information, set Default 403 and 404 pages to those paths.",m:"Setting the error pages to unpublished pages, which show an error on the error page.",c:"Visit a missing URL: custom 404 appears."}}
+],
+done:["Main and footer menus exist and work.","Breadcrumbs show on story pages only.","Pathauto gives every new story a clean alias.","One redirect works.","Custom 403 and 404 pages show."],
+stretch:"Find one broken link in the site after all menus are built, fix it with a redirect or a menu change, and say which you chose and why."},
+
+{n:14,title:"Comments, bookmarks, contact form, spam protection",goal:"Let readers comment, bookmark, and contact editors, while keeping spam out.",prereq:"Chapters 9 and 11 done.",
+cmds:[["Install Flag and Honeypot","lando composer require drupal/honeypot\nlando drush en honeypot -y\nlando drush cr"]],
+tasks:[
+{id:"14.1",t:"Comment permissions and approval",spec:"Authenticated: post comments. Anonymous: none. Comments on Story need approval.\nEditors approve in the comment approval queue.\nDone when: a reader’s comment waits for approval.",g:{p:"Comments > Approval queue (/admin/content/comment/approval) and People > Permissions",s:"Tick Post comments for Authenticated only. Check Story comment settings.",m:"Giving Anonymous post comments.",c:"reader_test comment shows in the approval queue."}},
+{id:"14.2",t:"Bookmarks (Flag)",spec:"Flag: Bookmark. Applies to Story content. Per-user. Link shown on the story full page and in Card view.\nDone when: reader_test can bookmark and unbookmark, and it appears in My bookmarks.",g:{p:"Structure > Flags > Add flag (/admin/structure/flags/add)",s:"Choose Content, Story type, Bookmark label, Global off. Place the link in Layout Builder on the story page.",m:"Making the flag global, so one bookmark is shared by all users.",c:"Bookmark on a story appears on /my-bookmarks for that user only."}},
+{id:"14.3",t:"Contact form and author requests",spec:"Site-wide contact form with categories: General, Author request, Report a story.\nRecipient: a monitored address. Autoreply enabled with a short message.\nDone when: a test message reaches the recipient.",g:{p:"Structure > Contact forms (/admin/structure/contact)",s:"Edit the site-wide form, add the categories, set recipients and autoreply. Make /help point to it (chapter 13 alias).",m:"Using a personal address as the recipient.",c:"Send a test Author request; the email arrives."}},
+{id:"14.4",t:"Honeypot on forms",spec:"Honeypot on: user registration, comment form, contact form. Time limit: 5 seconds.\nDone when: a filled hidden field blocks the submission.",g:{p:"Configuration > People > Honeypot (/admin/config/content/honeypot)",s:"Tick the forms, set the time limit, Save.",m:"Setting the time limit to 0, which removes the timing check.",c:"Submitting the contact form with the hidden field filled is refused."}},
+{id:"14.5",t:"Report a story",spec:"Flag: Report. Readers can flag a story once. Editors see flagged stories in a view (add later if time allows).\nDone when: a reader’s report is recorded.",g:{p:"Structure > Flags > Add flag",s:"Same as bookmarks, label Report, one per user.",m:"Expecting the flag to hide the story. It does not unless you build that.",c:"reader_test can report a story once; the flag shows as reported."}}
+],
+done:["Only authenticated users can comment, and comments wait for approval.","Bookmarks work per user.","Contact form sends author requests.","Honeypot is active on the three forms."],
+stretch:"Add a Antibot or CAPTCHA module on registration and compare the effort for readers with Honeypot. Decide which you would keep."},
+
+{n:15,title:"Search",goal:"Let visitors find stories by keyword.",prereq:"Chapter 14 done. Cron runs regularly.",
+cmds:[["Index content with cron","lando drush cron"]],
+tasks:[
+{id:"15.1",t:"Content search page",spec:"Core Search module enabled. Content search page is the default search. Title and tags count as important.\nDone when: /search/node returns results.",g:{p:"Configuration > Search and metadata > Search pages (/admin/config/search/pages)",s:"Enable the search pages module if prompted. Tick Content as enabled and set it default.",m:"Expecting results before cron has indexed the content.",c:"Search for a word from a published story: that story appears."}},
+{id:"15.2",t:"Search block",spec:"Search block placed in the Header region of Olivero, labelled Search stories.\nDone when: the block appears on every page.",g:{p:"Block layout (Olivero)",s:"Place Search form, set the label, save.",m:"Placing the search block in the footer only.",c:"Search box visible in the header."}},
+{id:"15.3",t:"Search tuning and checks",spec:"Check that unpublished stories do not show in results for anonymous visitors.\nDone when: a pending story does not appear for anonymous, but does for an editor.",g:{p:"Search page results (anonymous and editor sessions)",s:"Search the pending story’s title as anonymous and as editor_test.",m:"Assuming indexing respects moderation without checking.",c:"Anonymous search omits the pending story."}}
+],
+done:["Search page returns published stories.","Search box is in the header.","Unpublished stories are hidden from anonymous visitors."],
+stretch:"Install Search API with a database server and add a Genre facet. Note whether you needed a second search index for that."},
+
+{n:16,title:"SEO: metatags and sitemap",goal:"Give each page a title, description and social image, and publish a sitemap.",prereq:"Chapters 6 and 13 done.",
+cmds:[["Install Metatag and Simple XML Sitemap","lando composer require drupal/metatag drupal/simple_sitemap\nlando drush en metatag simple_sitemap -y\nlando drush cr"]],
+tasks:[
+{id:"16.1",t:"Global metatag defaults",spec:"Global: title [site:name], description [site:slogan], Open Graph title and description, Twitter card summary.\nDone when: view source on the home page shows og:title.",g:{p:"Configuration > Search and metadata > Metatag > Global (/admin/config/search/metatag)",s:"Edit the global defaults. Use tokens from the token browser.",m:"Using a long description that gets cut off in search results.",c:"View page source shows meta description and og tags."}},
+{id:"16.2",t:"Story metatags",spec:"Story: title [node:title] | [site:name]. Description [node:summary] with fallback to the first 160 characters of the body. og:image uses the story_hero image style if your release exposes it (verify).\nDone when: a story page source shows its own title and description.",g:{p:"Metatag > Content > Story (/admin/config/search/metatag/node__story)",s:"Set title and description tokens. For og:image, follow the token path to the media image if available; otherwise leave it and note it in Unverified items.",m:"Using [node:body] for the description, which leaks markup.",c:"Story page source has the story title in og:title."}},
+{id:"16.3",t:"Sitemap",spec:"Simple XML Sitemap: include Story and Basic page and the Stories listing. Exclude Announcement and user pages.\nDone when: /sitemap.xml lists published stories.",g:{p:"Configuration > Search and metadata > XML sitemap (/admin/config/search/simplesitemap)",s:"Set the entity types, regenerate, open /sitemap.xml.",m:"Expecting robots.txt to be updated automatically (it is not; see Unverified items).",c:"/sitemap.xml lists story URLs."}},
+{id:"16.4",t:"Check and submit",spec:"Use a meta-tag checker and fix any warnings on two stories.\nDone when: both stories show clean meta data.",g:{p:"External checker tools in your browser",s:"Paste a story URL into a meta-tag viewer, fix the title or description, rebuild cache.",m:"Writing identical descriptions for every story.",c:"Two stories have unique descriptions."}}
+],
+done:["Global and story metatags are set.","Sitemap lists stories.","Two stories have unique descriptions."],
+stretch:"Add Schema.org metadata (Schema Metatag module, verify compatibility) so stories declare themselves as Article or Creative Work."},
+
+{n:17,title:"Performance, cron, logs, security review, updates",goal:"Keep the site fast, observable and up to date.",prereq:"Chapters 1 to 16 done.",
+cmds:[["Check for security advisories","lando composer audit\nlando drush pm:security   # verify this command in your Drush 13 release"],["Update Drupal core (minor)","lando composer update drupal/core-recommended --with-all-dependencies\nlando drush updb -y\nlando drush cr"]],
+tasks:[
+{id:"17.1",t:"Performance settings",spec:"Aggregate CSS and JS on. Page cache max age 15 minutes. Block cache on.\nDone when: the performance page shows those settings.",g:{p:"Configuration > Development > Performance (/admin/config/development/performance)",s:"Tick the aggregation boxes, set the page cache max age, Save. Clear caches.",m:"Leaving aggregation off in production, or setting cache to 0.",c:"Source shows aggregated CSS and JS files."}},
+{id:"17.2",t:"Cron in production",spec:"Automated cron on. For production, run cron every 15 minutes with system cron or your host’s scheduler.\nDone when: the cron page shows a recent last run.",g:{p:"Configuration > System > Cron (/admin/config/system/cron)",s:"Set the cron key and the interval. Document the external trigger.",m:"Relying on page visits for cron on a low-traffic site.",c:"Cron last run time is recent."}},
+{id:"17.3",t:"Logs",spec:"Recent log messages show errors and warnings. Check after a deploy.\nDone when: you can filter the log by type and severity.",g:{p:"Reports > Recent log messages (/admin/reports/dblog)",s:"Use the filters to show Error and Warning types.",m:"Ignoring the log until a user reports a problem.",c:"Filtered log shows only the chosen severity."}},
+{id:"17.4",t:"Status report and security review",spec:"Status report: no errors. Run composer audit and note results. Confirm trusted host patterns and private files.\nDone when: the status report has no errors and the audit is recorded.",g:{p:"Reports > Status report (/admin/reports/status) and the composer audit output",s:"Open the status report and clear each error. Run composer audit and write the result in your notes.",m:"Treating warnings as harmless without reading them.",c:"Status report shows no errors."}},
+{id:"17.5",t:"Core update drill",spec:"Update Drupal core to the latest 11.x patch on a copy of the site. Run database updates and cache rebuild.\nDone when: the update report shows the current version.",g:{p:"Reports > Available updates (/admin/reports/updates) and the Composer commands above",s:"Check for updates, run the Composer update, then drush updb and drush cr. Test on a copy first.",m:"Updating on production without a backup.",c:"Available updates page shows no pending core update."}}
+],
+done:["Performance settings are on.","Cron runs on schedule.","Status report is clean.","Composer audit result is recorded.","A core update drill is done on a copy."],
+stretch:"Add two-factor authentication (TFA module, verify compatibility) for Editor and Site Manager, and write the steps for a locked-out user."},
+
+{n:18,title:"Configuration export and import, backup, deployment",goal:"Move the site between environments safely.",prereq:"Chapter 17 done. Git is optional, but recommended.",
+cmds:[["Export configuration","lando drush cex -y"],["Import into a fresh local copy","lando drush cim -y\nlando drush cr"],["Back up the database and private files","lando drush sql:dump --result-file=/app/backups/storynest-$(date +%F).sql\ntar -czf backups/files-$(date +%F).tar.gz web/sites/default/files ../private"],["Deploy checklist commands","lando composer install --no-dev --optimize-autoloader\nlando drush deploy -y   # verify this command in your Drush 13 release"]],
+tasks:[
+{id:"18.1",t:"Config sync directory",spec:"Confirm settings.php has config_sync_directory set to ../config/sync (from chapter 1).\nDone when: lando drush cex writes files into config/sync.",g:{p:"settings.php (allowed edit), then the terminal",s:"Check the line exists, run cex, check the files appear in config/sync.",m:"Exporting into web/ (public), which exposes config.",c:"config/sync contains YAML files after cex."}},
+{id:"18.2",t:"Export and commit",spec:"Export the configuration and commit it to Git (optional but recommended).\nDone when: the export is committed with a clear message.",g:{p:"Terminal (lando drush cex -y, then git)",s:"Run cex, then git add, commit, and push if you have a remote.",m:"Committing secrets in settings.php. Keep local settings in settings.local.php and do not commit it.",c:"git status is clean after the commit."}},
+{id:"18.3",t:"Import into a fresh copy",spec:"Create a second Lando project from the repository (with a new database), import config, then check the site.\nDone when: the two sites match on the home page and the content model.",g:{p:"Terminal in a new folder",s:"Clone, lando start, composer install, drush site:install (minimal profile) or import the database, then cim.",m:"Running cim on a database that already has different config and expecting a clean result.",c:"Second copy shows the same content types, views and roles as the first."}},
+{id:"18.4",t:"Backups",spec:"Database dump and files archive for the StoryNest site.\nDone when: both backup files exist and can be restored in a test copy.",g:{p:"Terminal (drush sql:dump and tar)",s:"Use the commands in the Commands area. Store the backups outside the web root.",m:"Backing up files without the private folder.",c:"Restore the backup into a test copy and open a story."}},
+{id:"18.5",t:"Deployment checklist",spec:"Write the steps as a short checklist (a Basic page or a doc): maintenance mode on, composer install with no dev packages, drush deploy, check status report, turn maintenance off, smoke-test the end-to-end scripts.\nDone when: the checklist is written and one dry run is done locally.",g:{p:"Terminal and Administration > Configuration > Development > Maintenance mode (/admin/config/development/maintenance)",s:"Turn maintenance on, run the commands, turn it off, run the smoke tests.",m:"Skipping the backup step before deploy.",c:"Dry run completes with no errors in the log."}}
+],
+done:["Config exports to config/sync.","A fresh copy imports config and matches.","Backups are restorable.","Deployment checklist written and dry-run."],
+stretch:"Add Config Split (verify compatibility) with a dev split that enables Devel-style debugging only locally. Explain what must never go into the production split."},
+
+{n:19,title:"Optional challenges: Bengali, scheduled publishing, email notifications",goal:"Extend StoryNest with a second language, timed publishing, and email to the right people.",prereq:"Chapters 1 to 18 done.",
+cmds:[["Install Scheduler (verify compatibility first)","lando composer require drupal/scheduler\nlando drush en scheduler -y\nlando drush cr"],["Install Symfony Mailer Lite (verify compatibility first)","lando composer require drupal/symfony_mailer_lite\nlando drush en symfony_mailer_lite -y\nlando drush cr"]],
+tasks:[
+{id:"19.1",t:"Bengali translation",spec:"Add Bengali (bn) as a language. Enable Language, Content translation and Interface translation (core).\nTranslate: the About page, the Story title and text for one story, and the main menu labels.\nLanguage switcher block in the header. Bengali URLs use the /bn prefix.\nDone when: /bn/about shows Bengali text and the switcher works.",g:{p:"Configuration > Regional and language > Languages (/admin/config/regional/language), Content language and translation (/admin/config/regional/content-language)",s:"1. Add the Bengali language and import its interface translation if your release provides it.\n2. Enable content translation for Story and Basic page.\n3. Translate one story and the About page.\n4. Place the Language switcher block.",m:"Forgetting the URL prefix setting, which makes both languages share URLs.\nTranslating aliases too early.",c:"/bn/about shows the translation; the switcher changes the language."}},
+{id:"19.2",t:"Scheduled publishing",spec:"Scheduler on Story: authors choose a publish-on date. The story moves to Published on that date after approval. Expired announcements unpublish on their Expires date.\nDone when: a story with a future publish date stays unpublished until that date.",g:{p:"Structure > Content types > Story (Scheduler settings) and Announcement",s:"Enable Scheduler for the types, set the publish and unpublish fields, then test with a date a few minutes ahead.",m:"Assuming Scheduler respects Content moderation without testing. Check its docs for your release, and say what you find.",c:"A story scheduled for later stays off the site until its time."}},
+{id:"19.3",t:"Email notifications",spec:"Notify the editor group when a story is submitted for review. Notify the author when a story is approved or rejected (with the revision note).\nDone when: each event sends one email to the right person.",g:{p:"Symfony Mailer Lite settings and the trigger or rules module you choose (verify both are maintained for Drupal 11)",s:"Pick the event module, create an action that sends email on the workflow transition, set the recipients, and test with a sample transition. Record which module you used.",m:"Sending to every user with a role, which spams the whole team.\nSending without the revision note on reject.",c:"Submit a story: the editor email arrives once. Reject one: the author email arrives with the note."}},
+{id:"19.4",t:"Put it all together",spec:"Run the end-to-end scripts for all six roles on the finished site. Record any failures and fix them.\nDone when: every script passes, or each failure has a written reason.",g:{p:"Reference > End-to-end tests",s:"Run the scripts in private windows, one role at a time.",m:"Testing only as admin.",c:"Your results sheet has a row for every expected result."}}
+],
+done:["Bengali version of the About page and one story works.","Scheduled publishing tested.","Email notifications tested for submit and reject.","End-to-end tests run for all roles."],
+stretch:"Write a one-paragraph retrospective: which chapters were easiest, which needed the most clicks, and what you would change in the StoryNest design if you started again."}
+];
+
+// ---------- render ----------
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const KEY="storynest-progress";
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}};
+const save=p=>{try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}};
+let progress=load();
+
+function cmdBlock(label,cmd){return `<div class="cmdbox"><div class="lbl">${esc(label)}</div><pre><code>${esc(cmd)}</code></pre><button class="btn copy" type="button">Copy</button></div>`;}
+
+function renderChapters(){
+  const nav=[],main=[],guides=[];
+  CHAPTERS.forEach(c=>{
+    const id="ch"+c.n;
+    const tasksHtml=c.tasks.map(t=>{
+      const chk=progress[t.id]?"checked":"";
+      return `<li class="task${chk?" done":""}" data-task="${t.id}">
+        <input type="checkbox" id="t-${t.id}" data-id="${t.id}" ${chk} aria-label="Done ${esc(t.t)}">
+        <div><div class="ttl"><strong>${t.id}</strong><label for="t-${t.id}">${esc(t.t)}</label></div>
+        <div class="spec">${esc(t.spec)}</div>
+        <a class="ans" href="#g-${t.id}">Answer</a></div></li>`;}).join("");
+    const cmds=c.cmds.map(x=>cmdBlock(x[0],x[1])).join("");
+    main.push(`<section class="chapter" id="${id}">
+      <h2>Chapter ${c.n}: ${esc(c.title)}</h2>
+      <p class="meta"><b>Goal:</b> ${esc(c.goal)}</p>
+      <p class="meta"><b>Prerequisites:</b> ${esc(c.prereq)}</p>
+      ${cmds?"<h3>Commands</h3>"+cmds:""}
+      <h3>Tasks</h3>
+      <ul class="tasks">${tasksHtml}</ul>
+      <div class="done-when"><b>Done when</b><ul>${c.done.map(d=>`<li>${esc(d)}</li>`).join("")}</ul></div>
+      <div class="stretch"><b>Stretch challenge:</b> ${esc(c.stretch)}</div>
+    </section>`);
+    nav.push(`<a href="#${id}" data-ch="${c.n}"><span>${c.n}. ${esc(c.title)}</span><b class="cnt" data-cnt="${c.n}"></b></a>`);
+    c.tasks.forEach(t=>{
+      const g=t.g;
+      guides.push(`<details class="guide" id="g-${t.id}">
+        <summary>${t.id} ${esc(t.t)}</summary>
+        <dl>
+          <dt>Admin path</dt><dd>${esc(g.p)}</dd>
+          <dt>Steps</dt><dd style="white-space:pre-line">${esc(g.s)}</dd>
+          <dt>Common mistakes</dt><dd style="white-space:pre-line">${esc(g.m)}</dd>
+          <dt>How to check</dt><dd>${esc(g.c)}</dd>
+        </dl>
+        <a class="back" href="#t-${t.id}">Back to task ${t.id}</a>
+      </details>`);
+    });
+  });
+  $("#nav").innerHTML=nav.join("");
+  $("#chapters").innerHTML=main.join("");
+  $("#guideList").innerHTML=guides.join("");
+  // put in data-task refs for search
+}
+
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+
+function refreshProgress(){
+  const all=$$("li.task");
+  let done=0;
+  all.forEach(li=>{const id=li.dataset.task; const on=!!progress[id]; li.classList.toggle("done",on); li.querySelector("input").checked=on; if(on) done++;});
+  const pct=all.length?Math.round(done/all.length*100):0;
+  $("#bar").style.width=pct+"%";
+  $("#overall").textContent=done+" / "+all.length+" done";
+  CHAPTERS.forEach(c=>{
+    const lis=$$(`#ch${c.n} li.task`);
+    const d=lis.filter(li=>progress[li.dataset.task]).length;
+    const cnt=document.querySelector(`[data-cnt="${c.n}"]`);
+    if(cnt) cnt.textContent=d+"/"+lis.length;
+  });
+}
+
+document.addEventListener("change",e=>{
+  if(e.target.matches("li.task input")){
+    const id=e.target.dataset.id;
+    if(e.target.checked) progress[id]=true; else delete progress[id];
+    save(progress); refreshProgress();
+  }
+});
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest(".copy");
+  if(b){
+    const txt=b.parentElement.querySelector("code").textContent;
+    const done=()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1200);};
+    if(navigator.clipboard){navigator.clipboard.writeText(txt).then(done).catch(()=>{b.textContent="Select and copy";});}
+    else {b.textContent="Select and copy";}
+  }
+  if(e.target.closest("#navBtn")){document.body.classList.toggle("nav-open");}
+  if(e.target.closest("nav.side a")){document.body.classList.remove("nav-open");}
+});
+
+// open a guide from its hash
+function openFromHash(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(!h) return;
+  const el=document.getElementById(h);
+  if(el){
+    if(el.tagName==="DETAILS") el.open=true;
+    el.scrollIntoView({block:"start"});
+  }
+}
+window.addEventListener("hashchange",openFromHash);
+
+// search
+$("#q").addEventListener("input",()=>{
+  const q=$("#q").value.trim().toLowerCase();
+  $$("li.task").forEach(li=>{
+    const hit=!q||li.textContent.toLowerCase().includes(q);
+    li.classList.toggle("hidden",!hit);
+  });
+  $$("#guideList details.guide").forEach(d=>{
+    const hit=!q||d.textContent.toLowerCase().includes(q);
+    d.classList.toggle("hidden",!hit);
+  });
+  $$("section.chapter[id^=ch]").forEach(sec=>{
+    const visible=sec.querySelectorAll("li.task:not(.hidden)").length;
+    sec.classList.toggle("hidden",!!q && visible===0);
+  });
+  $$("#nav a").forEach(a=>{
+    const sec=document.getElementById("ch"+a.dataset.ch);
+    a.classList.toggle("hidden",!!q && sec && sec.classList.contains("hidden"));
+  });
+});
+
+// theme
+function applyTheme(t){document.documentElement.setAttribute("data-theme",t);$("#themeBtn").textContent=t==="dark"?"Light mode":"Dark mode";}
+(function(){
+  let t=null;
+  try{t=localStorage.getItem("storynest-theme");}catch(e){}
+  if(!t) t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light";
+  applyTheme(t);
+  $("#themeBtn").addEventListener("click",()=>{
+    const cur=document.documentElement.getAttribute("data-theme")==="dark"?"dark":"light";
+    const nxt=cur==="dark"?"light":"dark";
+    try{localStorage.setItem("storynest-theme",nxt);}catch(e){}
+    applyTheme(nxt);
+  });
+})();
+
+// print: open every guide, restore afterwards
+let printState=null;
+window.addEventListener("beforeprint",()=>{
+  printState=$$("details").map(d=>d.open);
+  $$("details").forEach(d=>d.open=true);
+});
+window.addEventListener("afterprint",()=>{
+  if(printState){$$("details").forEach((d,i)=>{d.open=printState[i];});printState=null;}
+});
+
+renderChapters();
+refreshProgress();
+openFromHash();
+</script>
+</body>
+</html>
